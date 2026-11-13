@@ -119,6 +119,7 @@
     <h2>更新情報</h2>
     <ul class="news">
       <li>2026年11月6日：「作れる動画の事例」のコーナーを追加しました。ページの構成も見直しました。</li>
+      <li>2026年11月13日：「新しくできたもの」のコーナーを追加しました。買い物チラシのくらべ方と、デザイン文字の例を紹介しています。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
       ここは、見た人がちょっと楽しめるものを置いていく場所です。
@@ -144,6 +145,18 @@
       <p>ズームイン マンガ冒険</p>
       <video controls playsinline preload="metadata" src="ズームインマンガ冒険.mp4"></video>
     </div>
+  </div>
+
+
+  <div class="card">
+    <h2>新しくできたもの</h2>
+    <p>この1週間で新しくできたものを、2つ紹介します。</p>
+    <p><strong>買い物チラシのくらべっこ</strong><br>
+    近所のスーパー5店の最新チラシを読み取って、買いたいものの一番安い店を教えてくれるツールができました。11月12日の確認では、ダノンヨーグルトはコスモス六高台店の税込129円が一番安い店でした。毎朝チラシを取り直すので、その日の一番安い店が分かります。</p>
+    <p><strong>デザイン文字メーカー</strong><br>
+    文字とスタイル・モチーフを選ぶだけで、デザイン文字の画像が作れます。たとえば「天気予報」という文字を、お天気イラスト風に作ることができます。全部で17種類のスタイルがあります。</p>
+    <p style="font-size:0.92rem;">作ったツールの紹介は、こちらの記事にもまとめています：<br>
+    <a href="https://note.com/takatada72/n/naca91c3fe43f" target="_blank" rel="noopener">作ったツールの紹介記事（note）</a></p>
   </div>
 
   <div class="card invite-small">
@@ -173,7 +186,8 @@
         更新ごとに版（バージョン）に名前を付けて、その版が何回見られたかを記録しています。
       </p>
       <ul style="font-size:0.92rem; margin:4px 0; padding-left:1.2em;">
-        <li>第1版「動画コーナー開設」 2026年11月6日〜 （この版の閲覧数: <span id="logViewV1">読み込み中…</span> 回）</li>
+        <li>第1版「動画コーナー開設」 2026年11月6日〜2026年11月12日（閲覧数: 2 回）</li>
+        <li>第2版「新しくできたもの紹介」 2026年11月13日〜 （この版の閲覧数: <span id="logViewV2">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -181,14 +195,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第1版「動画コーナー開設」<br>
+  現在の版: 第2版「新しくできたもの紹介」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v1';
+var VIEW_PATH = '/takatada72-bbs/views-v2';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -219,12 +233,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV1');
+      var logEl = document.getElementById('logViewV2');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV1');
+      var logEl = document.getElementById('logViewV2');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
