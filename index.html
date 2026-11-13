@@ -54,13 +54,80 @@
     font-size: 0.92rem;
   }
   .news li { margin: 2px 0; }
-  .video-item { margin: 20px 0; text-align: center; }
-  .video-item p { margin: 0 0 8px; font-weight: bold; }
-  .video-item video {
-    width: 100%;
-    max-width: 360px;
+  .game {
+    border: 1px solid #e5ddcb;
     border-radius: 10px;
-    background: #000;
+    padding: 16px;
+    margin-top: 16px;
+    background: #fdfbf6;
+  }
+  .game h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .game p { margin: 4px 0; font-size: 0.92rem; }
+  .game .msg { min-height: 1.6em; font-weight: bold; }
+  .game input[type="number"] {
+    width: 90px;
+    font-size: 1rem;
+    padding: 6px 8px;
+    border: 1px solid #c9c2b2;
+    border-radius: 6px;
+  }
+  .btn {
+    background: #e8a33d;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .btn:active { opacity: 0.7; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-sub {
+    background: #8a97a3;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn-sub:active { opacity: 0.7; }
+  .hand-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .hand-btn {
+    font-size: 1.5rem;
+    background: #fff;
+    border: 2px solid #e8a33d;
+    border-radius: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  .hand-btn:active { background: #fdf0da; }
+  .reels {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    font-size: 2.4rem;
+    margin: 10px 0;
+  }
+  .reels span {
+    background: #fff;
+    border: 2px solid #c9c2b2;
+    border-radius: 10px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-link {
+    display: inline-block;
+    background: #3a4a5a;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    margin-top: 6px;
   }
   .invite-small {
     font-size: 0.85rem;
@@ -111,7 +178,7 @@
 
 <header>
   <h1>公開板（自分勝手に公開しています）</h1>
-  <p>AIで作った動画などを、のんびり公開しているページです。週に1回くらい更新します。</p>
+  <p>小さなゲームで遊べるページです。週に1回くらい更新します。</p>
 </header>
 
 <main>
@@ -119,51 +186,68 @@
     <h2>更新情報</h2>
     <ul class="news">
       <li>2026年11月6日：「作れる動画の事例」のコーナーを追加しました。ページの構成も見直しました。</li>
-      <li>2026年11月13日：「新しくできたもの」のコーナーを追加しました。買い物チラシのくらべ方と、デザイン文字の例を紹介しています。</li>
+      <li>2026年11月13日：ページを「ゲームコーナー」に作り替えました。このページの中で遊べる小さなゲームを置いています。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
-      ここは、見た人がちょっと楽しめるものを置いていく場所です。
-      お金が発生するような仕組みはありません。気軽にのぞいて行ってください。
+      ここは、見た人がちょっと遊んで楽しめるものを置いていく場所です。
+      お金が発生するような仕組みはありません。気軽に遊んで行ってください。
     </p>
   </div>
 
   <div class="card">
-    <h2>作れる動画の事例</h2>
-    <p>生成AIで作った動画です。絵の中にどこまでも入っていく「無限ズーム」の動画を置いています。</p>
+    <h2>ゲームコーナー</h2>
+    <p>このページの中で、そのまま遊べる小さなゲームです。</p>
 
-    <div class="video-item">
-      <p>ズームイン</p>
-      <video controls playsinline preload="metadata" src="ズームイン.mp4"></video>
+    <div class="game">
+      <h3>数字あてゲーム</h3>
+      <p>1から100までの数字を1つ思い浮かべました。何回で当てられるでしょうか。</p>
+      <p>
+        <input type="number" id="ngInput" min="1" max="100" placeholder="1〜100">
+        <button class="btn" onclick="guessNumber()">当てる</button>
+        <button class="btn-sub" onclick="resetNumber()">もう一度</button>
+      </p>
+      <p class="msg" id="ngMsg">数字を入れて「当てる」を押してください。</p>
+      <p style="font-size:0.85rem; color:#777;">挑戦した回数: <span id="ngCount">0</span> 回</p>
     </div>
 
-    <div class="video-item">
-      <p>ズームイン マンガ編</p>
-      <video controls playsinline preload="metadata" src="ズームインマンガ編.mp4"></video>
+    <div class="game">
+      <h3>じゃんけん</h3>
+      <p>出す手を選んでください。コンピューターと勝負です。</p>
+      <div class="hand-row">
+        <button class="hand-btn" onclick="playJanken(0)">✊</button>
+        <button class="hand-btn" onclick="playJanken(1)">✌️</button>
+        <button class="hand-btn" onclick="playJanken(2)">✋</button>
+      </div>
+      <p class="msg" id="jkMsg">どの手を出しますか。</p>
+      <p style="font-size:0.85rem; color:#777;">勝ち <span id="jkWin">0</span> ・ 負け <span id="jkLose">0</span> ・ あいこ <span id="jkDraw">0</span></p>
     </div>
 
-    <div class="video-item">
-      <p>ズームイン マンガ冒険</p>
-      <video controls playsinline preload="metadata" src="ズームインマンガ冒険.mp4"></video>
+    <div class="game">
+      <h3>スロット</h3>
+      <p>「回す」を押すと絵が回ります。3つ同じ絵がそろえば大当たりです。</p>
+      <div class="reels">
+        <span id="slReel0">🍒</span>
+        <span id="slReel1">🍋</span>
+        <span id="slReel2">🔔</span>
+      </div>
+      <p style="text-align:center;">
+        <button class="btn" id="slBtn" onclick="spinSlot()">回す</button>
+      </p>
+      <p class="msg" id="slMsg" style="text-align:center;">そろえてみてください。</p>
     </div>
   </div>
 
-
   <div class="card">
-    <h2>新しくできたもの</h2>
-    <p>この1週間で新しくできたものを、2つ紹介します。</p>
-    <p><strong>買い物チラシのくらべっこ</strong><br>
-    近所のスーパー5店の最新チラシを読み取って、買いたいものの一番安い店を教えてくれるツールができました。11月12日の確認では、ダノンヨーグルトはコスモス六高台店の税込129円が一番安い店でした。毎朝チラシを取り直すので、その日の一番安い店が分かります。</p>
-    <p><strong>デザイン文字メーカー</strong><br>
-    文字とスタイル・モチーフを選ぶだけで、デザイン文字の画像が作れます。たとえば「天気予報」という文字を、お天気イラスト風に作ることができます。全部で17種類のスタイルがあります。</p>
-    <p style="font-size:0.92rem;">作ったツールの紹介は、こちらの記事にもまとめています：<br>
-    <a href="https://note.com/takatada72/n/naca91c3fe43f" target="_blank" rel="noopener">作ったツールの紹介記事（note）</a></p>
+    <h2>もっと遊びたい人へ</h2>
+    <p><strong>MakePlay（メイクプレイ）</strong>は、作りたいゲームを一言で伝えると、AIがその場でゲームにしてくれる場所です。絵も音楽も自動で作ってくれて、ブラウザですぐに遊べます。みんなが作ったゲームで遊ぶだけでも楽しめます。無料で始められます。</p>
+    <p><a class="play-link" href="https://makeplay.ai/" target="_blank" rel="noopener">MakePlayで遊んでみる</a></p>
   </div>
 
   <div class="card invite-small">
     <h2>おまけ：muse.aiの招待コード</h2>
     <p style="margin:4px 0;">
-      上の動画は、AIアシスタント「Muse」（muse.ai）で作りました。招待コードを登録すれば、このような動画も作れます。
-      アカウント取得から48時間以内に登録すると、10億トークンが受け取れます。
+      このページは、AIアシスタント「Muse」（muse.ai）と一緒に作っています。
+      アカウント取得から48時間以内に招待コードを登録すると、10億トークンが受け取れます。
     </p>
     <div class="code-row">
       <span>招待コード:</span>
@@ -187,7 +271,8 @@
       </p>
       <ul style="font-size:0.92rem; margin:4px 0; padding-left:1.2em;">
         <li>第1版「動画コーナー開設」 2026年11月6日〜2026年11月12日（閲覧数: 2 回）</li>
-        <li>第2版「新しくできたもの紹介」 2026年11月13日〜 （この版の閲覧数: <span id="logViewV2">読み込み中…</span> 回）</li>
+        <li>第2版「新しくできたもの紹介」 2026年11月13日〜2026年11月13日（閲覧数: 1 回）</li>
+        <li>第3版「ゲームコーナー開設」 2026年11月13日〜 （この版の閲覧数: <span id="logViewV3">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -195,14 +280,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第2版「新しくできたもの紹介」<br>
+  現在の版: 第3版「ゲームコーナー開設」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v2';
+var VIEW_PATH = '/takatada72-bbs/views-v3';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -233,12 +318,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV2');
+      var logEl = document.getElementById('logViewV3');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV2');
+      var logEl = document.getElementById('logViewV3');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
@@ -258,6 +343,97 @@ function copyCode() {
   }
 }
 
+/* 数字あてゲーム */
+var ngAnswer = 0;
+var ngTries = 0;
+var ngDone = false;
+function resetNumber() {
+  ngAnswer = Math.floor(Math.random() * 100) + 1;
+  ngTries = 0;
+  ngDone = false;
+  document.getElementById('ngCount').textContent = '0';
+  document.getElementById('ngMsg').textContent = '新しい数字にしました。数字を入れて「当てる」を押してください。';
+  document.getElementById('ngInput').value = '';
+}
+function guessNumber() {
+  var msg = document.getElementById('ngMsg');
+  if (ngDone) { msg.textContent = 'もう当たっています。「もう一度」で新しい数字にできます。'; return; }
+  var raw = document.getElementById('ngInput').value;
+  var n = parseInt(raw, 10);
+  if (isNaN(n) || n < 1 || n > 100) { msg.textContent = '1から100までの数字を入れてください。'; return; }
+  ngTries++;
+  document.getElementById('ngCount').textContent = String(ngTries);
+  if (n === ngAnswer) {
+    ngDone = true;
+    msg.textContent = '正解です！ ' + ngTries + ' 回目で当たりました。';
+  } else if (n < ngAnswer) {
+    msg.textContent = 'もっと大きい数字です。';
+  } else {
+    msg.textContent = 'もっと小さい数字です。';
+  }
+}
+
+/* じゃんけん */
+var jkHands = ['✊ グー', '✌️ チョキ', '✋ パー'];
+var jkScore = { win: 0, lose: 0, draw: 0 };
+function playJanken(me) {
+  var cpu = Math.floor(Math.random() * 3);
+  var msg = document.getElementById('jkMsg');
+  var head = 'あなた: ' + jkHands[me] + ' ／ コンピューター: ' + jkHands[cpu] + ' → ';
+  if (me === cpu) {
+    jkScore.draw++;
+    msg.textContent = head + 'あいこです。';
+  } else if ((me === 0 && cpu === 1) || (me === 1 && cpu === 2) || (me === 2 && cpu === 0)) {
+    jkScore.win++;
+    msg.textContent = head + 'あなたの勝ちです！';
+  } else {
+    jkScore.lose++;
+    msg.textContent = head + 'コンピューターの勝ちです。';
+  }
+  document.getElementById('jkWin').textContent = String(jkScore.win);
+  document.getElementById('jkLose').textContent = String(jkScore.lose);
+  document.getElementById('jkDraw').textContent = String(jkScore.draw);
+}
+
+/* スロット */
+var slSymbols = ['🍒', '🍋', '🔔', '⭐', '🍇', '7️⃣'];
+var slTimers = [];
+var slSpinning = false;
+function spinSlot() {
+  if (slSpinning) { return; }
+  slSpinning = true;
+  document.getElementById('slBtn').disabled = true;
+  document.getElementById('slMsg').textContent = '回っています…';
+  var results = ['', '', ''];
+  for (var i = 0; i < 3; i++) {
+    (function(idx) {
+      slTimers[idx] = setInterval(function() {
+        document.getElementById('slReel' + idx).textContent =
+          slSymbols[Math.floor(Math.random() * slSymbols.length)];
+      }, 80);
+      setTimeout(function() {
+        clearInterval(slTimers[idx]);
+        results[idx] = slSymbols[Math.floor(Math.random() * slSymbols.length)];
+        document.getElementById('slReel' + idx).textContent = results[idx];
+        if (idx === 2) { finishSlot(results); }
+      }, 600 + idx * 500);
+    })(i);
+  }
+}
+function finishSlot(results) {
+  slSpinning = false;
+  document.getElementById('slBtn').disabled = false;
+  var msg = document.getElementById('slMsg');
+  if (results[0] === results[1] && results[1] === results[2]) {
+    msg.textContent = '大当たり！ 3つそろいました！';
+  } else if (results[0] === results[1] || results[1] === results[2] || results[0] === results[2]) {
+    msg.textContent = 'おしい！ 2つそろいました。';
+  } else {
+    msg.textContent = '残念、そろいませんでした。もう一度どうぞ。';
+  }
+}
+
+resetNumber();
 loadCopyCount();
 hitViewCount();
 </script>
