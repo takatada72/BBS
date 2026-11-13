@@ -172,9 +172,37 @@
     font-size: 0.8rem;
     padding: 16px;
   }
+  .bg-deco {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bg-deco span {
+    position: absolute;
+    opacity: 0.10;
+    line-height: 1;
+  }
+  header, main, footer { position: relative; z-index: 1; }
 </style>
 </head>
 <body>
+
+<div class="bg-deco" aria-hidden="true">
+  <span style="left:4%; top:5%; font-size:92px; transform:rotate(-12deg);">🎮</span>
+  <span style="right:5%; top:9%; font-size:80px;">🛸</span>
+  <span style="left:10%; top:19%; font-size:54px;">🕹️</span>
+  <span style="right:9%; top:23%; font-size:44px;">🪙</span>
+  <span style="left:3%; top:37%; font-size:64px;">👾</span>
+  <span style="right:4%; top:41%; font-size:84px; transform:rotate(12deg);">🚀</span>
+  <span style="right:13%; top:60%; font-size:50px;">🏆</span>
+  <span style="left:8%; top:67%; font-size:48px;">⭐</span>
+  <span style="right:8%; bottom:33%; font-size:70px;">🚢</span>
+  <span style="left:14%; bottom:25%; font-size:54px;">💥</span>
+  <span style="left:5%; bottom:7%; font-size:72px;">💣</span>
+  <span style="right:6%; bottom:11%; font-size:76px;">🎯</span>
+</div>
 
 <header>
   <h1>公開板（自分勝手に公開しています）</h1>
