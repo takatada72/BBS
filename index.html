@@ -119,6 +119,23 @@
     align-items: center;
     justify-content: center;
   }
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 340px;
+    margin: 10px auto;
+  }
+  .mem-card {
+    font-size: 1.8rem;
+    background: #fff;
+    border: 2px solid #e8a33d;
+    border-radius: 10px;
+    height: 64px;
+    cursor: pointer;
+  }
+  .mem-card.open { background: #fdf0da; }
+  .mem-card.done { background: #f3e2c0; border-color: #c9a35f; }
   .play-link {
     display: inline-block;
     background: #3a4a5a;
@@ -215,6 +232,7 @@
     <ul class="news">
       <li>2026年11月6日：「作れる動画の事例」のコーナーを追加しました。ページの構成も見直しました。</li>
       <li>2026年11月13日：ページを「ゲームコーナー」に作り替えました。このページの中で遊べる小さなゲームと、私がMakePlayで作ったゲームの紹介を置いています。</li>
+      <li>2026年11月20日：秋の絵合わせゲームを追加しました。カードをめくって同じ絵をそろえて遊べます。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
       ここは、見た人がちょっと遊んで楽しめるものを置いていく場所です。
@@ -263,6 +281,17 @@
       </p>
       <p class="msg" id="slMsg" style="text-align:center;">そろえてみてください。</p>
     </div>
+
+    <div class="game">
+      <h3>秋の絵合わせゲーム</h3>
+      <p>カードをめくって、同じ絵を2枚そろえましょう。秋の絵が4組あります。</p>
+      <div class="mem-grid" id="memGrid"></div>
+      <p style="text-align:center;">
+        <button class="btn-sub" onclick="resetMem()">もう一度</button>
+      </p>
+      <p class="msg" id="memMsg" style="text-align:center;">カードをめくってください。</p>
+      <p style="font-size:0.85rem; color:#777; text-align:center;">めくった回数: <span id="memFlips">0</span> 回 ・ そろえたペア: <span id="memPairs">0</span> / 4組</p>
+    </div>
   </div>
 
   <div class="card">
@@ -308,7 +337,8 @@
       <ul style="font-size:0.92rem; margin:4px 0; padding-left:1.2em;">
         <li>第1版「動画コーナー開設」 2026年11月6日〜2026年11月12日（閲覧数: 2 回）</li>
         <li>第2版「新しくできたもの紹介」 2026年11月13日〜2026年11月13日（閲覧数: 1 回）</li>
-        <li>第3版「ゲームコーナー開設」 2026年11月13日〜 （この版の閲覧数: <span id="logViewV3">読み込み中…</span> 回）</li>
+        <li>第3版「ゲームコーナー開設」 2026年11月13日〜2026年11月20日（閲覧数: 12 回）</li>
+        <li>第4版「絵合わせゲーム追加」 2026年11月20日〜 （この版の閲覧数: <span id="logViewV4">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -316,14 +346,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第3版「ゲームコーナー開設」<br>
+  現在の版: 第4版「絵合わせゲーム追加」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v3';
+var VIEW_PATH = '/takatada72-bbs/views-v4';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -354,12 +384,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV3');
+      var logEl = document.getElementById('logViewV4');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV3');
+      var logEl = document.getElementById('logViewV4');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
@@ -469,7 +499,86 @@ function finishSlot(results) {
   }
 }
 
+/* 秋の絵合わせゲーム */
+var memPics = ['🍁', '🍂', '🌰', '🍄'];
+var memDeck = [];
+var memOpen = [];
+var memLock = false;
+var memPairs = 0;
+var memFlips = 0;
+function buildMem() {
+  memDeck = memPics.concat(memPics).map(function(p) {
+    return { pic: p, done: false };
+  });
+  for (var i = memDeck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = memDeck[i]; memDeck[i] = memDeck[j]; memDeck[j] = t;
+  }
+  var grid = document.getElementById('memGrid');
+  grid.innerHTML = '';
+  memDeck.forEach(function(card, idx) {
+    var b = document.createElement('button');
+    b.className = 'mem-card';
+    b.type = 'button';
+    b.textContent = '？';
+    b.setAttribute('aria-label', 'カード' + (idx + 1));
+    b.onclick = function() { flipMem(idx); };
+    grid.appendChild(b);
+  });
+  memOpen = [];
+  memLock = false;
+  memPairs = 0;
+  memFlips = 0;
+  document.getElementById('memFlips').textContent = '0';
+  document.getElementById('memPairs').textContent = '0';
+  document.getElementById('memMsg').textContent = 'カードをめくってください。';
+}
+function flipMem(idx) {
+  if (memLock) { return; }
+  var card = memDeck[idx];
+  if (card.done || memOpen.indexOf(idx) !== -1) { return; }
+  var btn = document.getElementById('memGrid').children[idx];
+  btn.textContent = card.pic;
+  btn.classList.add('open');
+  memOpen.push(idx);
+  memFlips++;
+  document.getElementById('memFlips').textContent = String(memFlips);
+  if (memOpen.length === 2) {
+    memLock = true;
+    var a = memOpen[0], b2 = memOpen[1];
+    if (memDeck[a].pic === memDeck[b2].pic) {
+      memDeck[a].done = true;
+      memDeck[b2].done = true;
+      document.getElementById('memGrid').children[a].classList.add('done');
+      document.getElementById('memGrid').children[b2].classList.add('done');
+      memPairs++;
+      document.getElementById('memPairs').textContent = String(memPairs);
+      memOpen = [];
+      memLock = false;
+      if (memPairs === 4) {
+        document.getElementById('memMsg').textContent = '全部そろいました！ ' + memFlips + ' 回めくりました。';
+      } else {
+        document.getElementById('memMsg').textContent = 'そろいました！ あと ' + (4 - memPairs) + ' 組です。';
+      }
+    } else {
+      document.getElementById('memMsg').textContent = 'ちがう絵でした。';
+      setTimeout(function() {
+        var ga = document.getElementById('memGrid').children[a];
+        var gb = document.getElementById('memGrid').children[b2];
+        ga.textContent = '？';
+        gb.textContent = '？';
+        ga.classList.remove('open');
+        gb.classList.remove('open');
+        memOpen = [];
+        memLock = false;
+      }, 800);
+    }
+  }
+}
+function resetMem() { buildMem(); }
+
 resetNumber();
+buildMem();
 loadCopyCount();
 hitViewCount();
 </script>
