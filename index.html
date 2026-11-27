@@ -233,6 +233,7 @@
       <li>2026年11月6日：「作れる動画の事例」のコーナーを追加しました。ページの構成も見直しました。</li>
       <li>2026年11月13日：ページを「ゲームコーナー」に作り替えました。このページの中で遊べる小さなゲームと、私がMakePlayで作ったゲームの紹介を置いています。</li>
       <li>2026年11月20日：秋の絵合わせゲームを追加しました。カードをめくって同じ絵をそろえて遊べます。</li>
+      <li>2026年11月27日：ゲームコーナーに「さいころゾロ目チャレンジ」を追加しました。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
       ここは、見た人がちょっと遊んで楽しめるものを置いていく場所です。
@@ -292,6 +293,20 @@
       <p class="msg" id="memMsg" style="text-align:center;">カードをめくってください。</p>
       <p style="font-size:0.85rem; color:#777; text-align:center;">めくった回数: <span id="memFlips">0</span> 回 ・ そろえたペア: <span id="memPairs">0</span> / 4組</p>
     </div>
+
+    <div class="game">
+      <h3>さいころゾロ目チャレンジ</h3>
+      <p>「振る」を押すと、さいころが2つ転がります。同じ目（ゾロ目）が出れば成功です。何回で出せるでしょうか。</p>
+      <div class="reels">
+        <span id="dcDie0">⚀</span>
+        <span id="dcDie1">⚅</span>
+      </div>
+      <p style="text-align:center;">
+        <button class="btn" id="dcBtn" onclick="rollDice()">振る</button>
+      </p>
+      <p class="msg" id="dcMsg" style="text-align:center;">まだ振っていません。</p>
+      <p style="font-size:0.85rem; color:#777; text-align:center;">振った回数: <span id="dcRolls">0</span> 回 ・ ゾロ目: <span id="dcZorome">0</span> 回</p>
+    </div>
   </div>
 
   <div class="card">
@@ -338,7 +353,8 @@
         <li>第1版「動画コーナー開設」 2026年11月6日〜2026年11月12日（閲覧数: 2 回）</li>
         <li>第2版「新しくできたもの紹介」 2026年11月13日〜2026年11月13日（閲覧数: 1 回）</li>
         <li>第3版「ゲームコーナー開設」 2026年11月13日〜2026年11月20日（閲覧数: 12 回）</li>
-        <li>第4版「絵合わせゲーム追加」 2026年11月20日〜 （この版の閲覧数: <span id="logViewV4">読み込み中…</span> 回）</li>
+        <li>第4版「絵合わせゲーム追加」 2026年11月20日〜2026年11月27日（閲覧数: 3 回）</li>
+        <li>第5版「さいころゾロ目チャレンジ追加」 2026年11月27日〜 （この版の閲覧数: <span id="logViewV5">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -346,14 +362,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第4版「絵合わせゲーム追加」<br>
+  現在の版: 第5版「さいころゾロ目チャレンジ追加」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v4';
+var VIEW_PATH = '/takatada72-bbs/views-v5';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -384,12 +400,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV4');
+      var logEl = document.getElementById('logViewV5');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV4');
+      var logEl = document.getElementById('logViewV5');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
@@ -576,6 +592,41 @@ function flipMem(idx) {
   }
 }
 function resetMem() { buildMem(); }
+
+/* さいころゾロ目チャレンジ */
+var diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+var diceRolls = 0;
+var diceZorome = 0;
+var diceTimer = null;
+function rollDice() {
+  if (diceTimer) { return; }
+  var msg = document.getElementById('dcMsg');
+  msg.textContent = 'ころころ…';
+  var btn = document.getElementById('dcBtn');
+  btn.disabled = true;
+  diceTimer = setInterval(function() {
+    document.getElementById('dcDie0').textContent = diceFaces[Math.floor(Math.random() * 6)];
+    document.getElementById('dcDie1').textContent = diceFaces[Math.floor(Math.random() * 6)];
+  }, 80);
+  setTimeout(function() {
+    clearInterval(diceTimer);
+    diceTimer = null;
+    btn.disabled = false;
+    var a = Math.floor(Math.random() * 6);
+    var b = Math.floor(Math.random() * 6);
+    document.getElementById('dcDie0').textContent = diceFaces[a];
+    document.getElementById('dcDie1').textContent = diceFaces[b];
+    diceRolls++;
+    document.getElementById('dcRolls').textContent = String(diceRolls);
+    if (a === b) {
+      diceZorome++;
+      document.getElementById('dcZorome').textContent = String(diceZorome);
+      msg.textContent = 'ゾロ目です！ ' + (a + 1) + ' が2つそろいました！';
+    } else {
+      msg.textContent = (a + 1) + ' と ' + (b + 1) + ' でした。ゾロ目まであと少し、もう一度どうぞ。';
+    }
+  }, 700);
+}
 
 resetNumber();
 buildMem();
