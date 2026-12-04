@@ -136,6 +136,44 @@
   }
   .mem-card.open { background: #fdf0da; }
   .mem-card.done { background: #f3e2c0; border-color: #c9a35f; }
+  .tm-track {
+    position: relative;
+    height: 40px;
+    background: #fff;
+    border: 2px solid #c9c2b2;
+    border-radius: 10px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .tm-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 42.5%;
+    width: 15%;
+    background: #ffe1a8;
+    border-left: 2px dashed #e8a33d;
+    border-right: 2px dashed #e8a33d;
+  }
+  .tm-center {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: #e8a33d;
+  }
+  .tm-marker {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: 8px;
+    margin-left: -4px;
+    background: #d9534f;
+    border-radius: 4px;
+  }
   .play-link {
     display: inline-block;
     background: #3a4a5a;
@@ -234,6 +272,7 @@
       <li>2026年11月13日：ページを「ゲームコーナー」に作り替えました。このページの中で遊べる小さなゲームと、私がMakePlayで作ったゲームの紹介を置いています。</li>
       <li>2026年11月20日：秋の絵合わせゲームを追加しました。カードをめくって同じ絵をそろえて遊べます。</li>
       <li>2026年11月27日：ゲームコーナーに「さいころゾロ目チャレンジ」を追加しました。</li>
+      <li>2026年12月4日：ゲームコーナーに「タイミング止め」を追加しました。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
       ここは、見た人がちょっと遊んで楽しめるものを置いていく場所です。
@@ -307,6 +346,22 @@
       <p class="msg" id="dcMsg" style="text-align:center;">まだ振っていません。</p>
       <p style="font-size:0.85rem; color:#777; text-align:center;">振った回数: <span id="dcRolls">0</span> 回 ・ ゾロ目: <span id="dcZorome">0</span> 回</p>
     </div>
+
+    <div class="game">
+      <h3>タイミング止め</h3>
+      <p>目印が左右に行ったり来たり動きます。中央の「ねらい」の帯の中で「止める」を押してください。帯の真ん中に止まればドンピシャです。</p>
+      <div class="tm-track">
+        <div class="tm-zone"></div>
+        <div class="tm-center"></div>
+        <div class="tm-marker" id="tmMarker"></div>
+      </div>
+      <p style="text-align:center;">
+        <button class="btn" id="tmStopBtn" onclick="stopTiming()">止める</button>
+        <button class="btn-sub" onclick="startTiming()">もう一度</button>
+      </p>
+      <p class="msg" id="tmMsg" style="text-align:center;">目印が動いています。</p>
+      <p style="font-size:0.85rem; color:#777; text-align:center;">挑戦した回数: <span id="tmTries">0</span> 回 ・ 成功: <span id="tmSuccess">0</span> 回</p>
+    </div>
   </div>
 
   <div class="card">
@@ -354,7 +409,8 @@
         <li>第2版「新しくできたもの紹介」 2026年11月13日〜2026年11月13日（閲覧数: 1 回）</li>
         <li>第3版「ゲームコーナー開設」 2026年11月13日〜2026年11月20日（閲覧数: 12 回）</li>
         <li>第4版「絵合わせゲーム追加」 2026年11月20日〜2026年11月27日（閲覧数: 3 回）</li>
-        <li>第5版「さいころゾロ目チャレンジ追加」 2026年11月27日〜 （この版の閲覧数: <span id="logViewV5">読み込み中…</span> 回）</li>
+        <li>第5版「さいころゾロ目チャレンジ追加」 2026年11月27日〜2026年12月4日（閲覧数: 1 回）</li>
+        <li>第6版「タイミング止め追加」 2026年12月4日〜 （この版の閲覧数: <span id="logViewV6">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -362,14 +418,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第5版「さいころゾロ目チャレンジ追加」<br>
+  現在の版: 第6版「タイミング止め追加」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v5';
+var VIEW_PATH = '/takatada72-bbs/views-v6';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -400,12 +456,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV5');
+      var logEl = document.getElementById('logViewV6');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV5');
+      var logEl = document.getElementById('logViewV6');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
@@ -628,10 +684,55 @@ function rollDice() {
   }, 700);
 }
 
+/* タイミング止め */
+var tmPos = 0;
+var tmDir = 1;
+var tmTimer = null;
+var tmTries = 0;
+var tmSuccess = 0;
+function tmRender() {
+  document.getElementById('tmMarker').style.left = tmPos + '%';
+}
+function startTiming() {
+  if (tmTimer) { clearInterval(tmTimer); }
+  tmPos = 0;
+  tmDir = 1;
+  tmRender();
+  document.getElementById('tmStopBtn').disabled = false;
+  document.getElementById('tmMsg').textContent = '目印が動いています。ねらいの帯で「止める」を押してください。';
+  tmTimer = setInterval(function() {
+    tmPos += tmDir * 1.3;
+    if (tmPos >= 100) { tmPos = 100; tmDir = -1; }
+    if (tmPos <= 0) { tmPos = 0; tmDir = 1; }
+    tmRender();
+  }, 20);
+}
+function stopTiming() {
+  if (!tmTimer) { return; }
+  clearInterval(tmTimer);
+  tmTimer = null;
+  document.getElementById('tmStopBtn').disabled = true;
+  tmTries++;
+  document.getElementById('tmTries').textContent = String(tmTries);
+  var msg = document.getElementById('tmMsg');
+  var dist = Math.abs(tmPos - 50);
+  if (dist <= 1.5) {
+    tmSuccess++;
+    msg.textContent = 'ドンピシャ！ 帯の真ん中に止まりました！';
+  } else if (dist <= 7.5) {
+    tmSuccess++;
+    msg.textContent = '成功！ ねらいの帯の中に止まりました。';
+  } else {
+    msg.textContent = 'はずれ。帯まであと少しでした。「もう一度」で再挑戦できます。';
+  }
+  document.getElementById('tmSuccess').textContent = String(tmSuccess);
+}
+
 resetNumber();
 buildMem();
 loadCopyCount();
 hitViewCount();
+startTiming();
 </script>
 
 </body>
