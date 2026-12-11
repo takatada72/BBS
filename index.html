@@ -92,6 +92,15 @@
     cursor: pointer;
   }
   .btn-sub:active { opacity: 0.7; }
+  .bs-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-width: 320px; margin: 6px auto; }
+  .bs-cell { aspect-ratio: 1; background: #cfe8f7; border: 1px solid #9ec9e8; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; user-select: none; }
+  .bs-cell.ship { background: #8fb8d8; }
+  .bs-cell.hit { background: #f7b2a0; }
+  .bs-cell.miss { background: #eef6fb; color: #7aa7c7; }
+  .bs-cell.sunk { background: #e07a5f; color: #fff; }
+  #bsMine .bs-cell { cursor: default; }
+  .bs-grid.placing .bs-cell { cursor: pointer; }
+  .bs-grid.placing .bs-cell:hover { outline: 2px solid #e8a33d; }
   .hand-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
   .hand-btn {
     font-size: 1.5rem;
@@ -273,6 +282,7 @@
       <li>2026年11月20日：秋の絵合わせゲームを追加しました。カードをめくって同じ絵をそろえて遊べます。</li>
       <li>2026年11月27日：ゲームコーナーに「さいころゾロ目チャレンジ」を追加しました。</li>
       <li>2026年12月4日：ゲームコーナーに「タイミング止め」を追加しました。</li>
+      <li>2026年12月11日：ゲームコーナーに「魚雷戦ゲーム」（PC対戦）を追加しました。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
       ここは、見た人がちょっと遊んで楽しめるものを置いていく場所です。
@@ -362,6 +372,33 @@
       <p class="msg" id="tmMsg" style="text-align:center;">目印が動いています。</p>
       <p style="font-size:0.85rem; color:#777; text-align:center;">挑戦した回数: <span id="tmTries">0</span> 回 ・ 成功: <span id="tmSuccess">0</span> 回</p>
     </div>
+    <div class="game">
+      <h3>魚雷戦ゲーム（PC対戦）</h3>
+      <p>相手の船が隠れているマスを当て合うゲームです。上の盤面のマスをタップして魚雷を撃ってください。先に相手の船を全部沈めたら勝ちです。自分の船は、「自分で並べる」で好きな場所に置くことも、「おまかせで並べる」で自動にすることもできます。</p>
+      <p style="text-align:center; font-weight:bold; margin-bottom:2px;">相手の盤面（タップで発射）</p>
+      <div class="bs-grid" id="bsEnemy"></div>
+      <p class="msg" id="bsMsg" style="text-align:center;">マスをタップして魚雷を撃ってください。</p>
+      <p style="text-align:center; font-weight:bold; margin-bottom:2px;">自分の盤面</p>
+      <div class="bs-grid" id="bsMine"></div>
+      <p style="text-align:center;" id="bsPlaceRow">
+        <button class="btn-sub" onclick="bsStartManual()">自分で並べる</button>
+        <button class="btn-sub" onclick="bsShuffle()">おまかせで並べる</button>
+        <button class="btn-sub" id="bsDirBtn" onclick="bsToggleDir()" style="display:none;">向き：よこ</button>
+        <button class="btn-sub" id="bsUndoBtn" onclick="bsUndoPlace()" style="display:none;">1つ戻す</button>
+        <button class="btn" id="bsStartBtn" onclick="bsConfirmPlace()" style="display:none;">この並びで開始</button>
+      </p>
+      <p style="text-align:center;">
+        <button class="btn-sub" onclick="bsReset()">はじめから</button>
+      </p>
+      <p style="font-size:0.85rem; color:#777; text-align:center;">撃った回数: <span id="bsShots">0</span> 回 ・ 命中: <span id="bsHits">0</span> 回 ・ 残りの相手の船: <span id="bsLeft">4</span> 隻</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>感想・ご意見</h2>
+    <p>遊んでみた感想や、「こんなのがあったらいいかも」という希望があれば、こちらから聞かせてください。ペンネームは任意です。</p>
+    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf2zJY0FwMhMUbA5ISv1AlvB7KD8USFWjRiCxui7Vg1aPoeIw/viewform?embedded=true" width="100%" height="560" frameborder="0" marginheight="0" marginwidth="0" title="感想・ご意見フォーム">読み込んでいます…</iframe>
+    <p style="font-size:0.9rem;">フォームが表示されない場合は、<a href="https://forms.gle/L8xeMuysU8D2DLq5A" target="_blank" rel="noopener">こちらのリンク</a>からどうぞ。</p>
   </div>
 
   <div class="card">
@@ -410,7 +447,8 @@
         <li>第3版「ゲームコーナー開設」 2026年11月13日〜2026年11月20日（閲覧数: 12 回）</li>
         <li>第4版「絵合わせゲーム追加」 2026年11月20日〜2026年11月27日（閲覧数: 3 回）</li>
         <li>第5版「さいころゾロ目チャレンジ追加」 2026年11月27日〜2026年12月4日（閲覧数: 1 回）</li>
-        <li>第6版「タイミング止め追加」 2026年12月4日〜 （この版の閲覧数: <span id="logViewV6">読み込み中…</span> 回）</li>
+        <li>第6版「タイミング止め追加」 2026年12月4日〜2026年12月11日（閲覧数: 1 回）</li>
+        <li>第7版「魚雷戦ゲーム追加」 2026年12月11日〜 （この版の閲覧数: <span id="logViewV7">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -418,14 +456,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第6版「タイミング止め追加」<br>
+  現在の版: 第7版「魚雷戦ゲーム追加」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v6';
+var VIEW_PATH = '/takatada72-bbs/views-v7';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -456,12 +494,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV6');
+      var logEl = document.getElementById('logViewV7');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV6');
+      var logEl = document.getElementById('logViewV7');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
@@ -727,6 +765,330 @@ function stopTiming() {
   }
   document.getElementById('tmSuccess').textContent = String(tmSuccess);
 }
+
+/* 魚雷戦ゲーム */
+var BS_N = 8;
+var BS_SHIPS = [4, 3, 3, 2];
+var bsEnemyShips = [], bsMyShips = [];
+var bsEnemyShot = [], bsMyShot = [];
+var bsPcTargets = [];
+var bsBusy = false, bsOver = false;
+var bsShots = 0, bsHits = 0;
+var bsPlacing = false;
+var bsPlaceIdx = 0;
+var bsPlaceHoriz = true;
+
+function bsPlaceShips() {
+  var ships = [];
+  var occupied = {};
+  BS_SHIPS.forEach(function(size) {
+    var placed = false;
+    while (!placed) {
+      var horiz = Math.random() < 0.5;
+      var r = Math.floor(Math.random() * BS_N);
+      var c = Math.floor(Math.random() * BS_N);
+      var cells = [];
+      var ok = true;
+      for (var k = 0; k < size; k++) {
+        var rr = horiz ? r : r + k;
+        var cc = horiz ? c + k : c;
+        if (rr >= BS_N || cc >= BS_N) { ok = false; break; }
+        var idx = rr * BS_N + cc;
+        if (occupied[idx]) { ok = false; break; }
+        cells.push(idx);
+      }
+      if (ok) {
+        cells.forEach(function(i) { occupied[i] = true; });
+        ships.push({ cells: cells, hits: 0, size: size });
+        placed = true;
+      }
+    }
+  });
+  return ships;
+}
+
+function bsCanPlace(ships, size, r, c, horiz) {
+  var cells = [];
+  for (var k = 0; k < size; k++) {
+    var rr = horiz ? r : r + k;
+    var cc = horiz ? c + k : c;
+    if (rr >= BS_N || cc >= BS_N) return null;
+    var idx = rr * BS_N + cc;
+    if (bsShipAt(ships, idx)) return null;
+    cells.push(idx);
+  }
+  return cells;
+}
+
+function bsCanPlaceFit(ships, size, r, c, horiz) {
+  // タップしたマスが船の一部になるよう、開始位置をずらして置ける場所を探す
+  for (var off = 0; off < size; off++) {
+    var sr = horiz ? r : r - off;
+    var sc = horiz ? c - off : c;
+    if (sr < 0 || sc < 0) continue;
+    var cells = bsCanPlace(ships, size, sr, sc, horiz);
+    if (cells) return cells;
+  }
+  return null;
+}
+
+function bsUpdatePlaceUI() {
+  var started = bsShots > 0 || bsOver;
+  document.getElementById('bsPlaceRow').style.display = started ? 'none' : '';
+  document.getElementById('bsDirBtn').style.display = bsPlacing ? '' : 'none';
+  document.getElementById('bsUndoBtn').style.display = bsPlacing ? '' : 'none';
+  document.getElementById('bsStartBtn').style.display = bsPlacing ? '' : 'none';
+  document.getElementById('bsDirBtn').textContent = '向き：' + (bsPlaceHoriz ? 'よこ' : 'たて');
+  document.getElementById('bsMine').className = 'bs-grid' + (bsPlacing ? ' placing' : '');
+}
+
+function bsPlaceGuide() {
+  if (bsPlaceIdx >= BS_SHIPS.length) {
+    bsMsg('4隻すべて並びました。「この並びで開始」を押してください。直したいときは「1つ戻す」や「自分で並べる」でやり直せます。');
+  } else {
+    bsMsg('自分の盤面のマスをタップして、' + BS_SHIPS[bsPlaceIdx] + 'マスの船を置いてください（' + (bsPlaceIdx + 1) + '隻目／4隻）。「向き」で、よこ・たてを変えられます。');
+  }
+}
+
+function bsStartManual() {
+  if (bsShots > 0 || bsOver) {
+    bsMsg('並べ直しは、撃ち始める前だけできます。「はじめから」でやり直せます。');
+    return;
+  }
+  bsPlacing = true;
+  bsPlaceIdx = 0;
+  bsPlaceHoriz = true;
+  bsMyShips = [];
+  bsDraw();
+  bsPlaceGuide();
+}
+
+function bsToggleDir() {
+  bsPlaceHoriz = !bsPlaceHoriz;
+  bsUpdatePlaceUI();
+  bsPlaceGuide();
+}
+
+function bsUndoPlace() {
+  if (!bsPlacing || bsPlaceIdx === 0) return;
+  bsMyShips.pop();
+  bsPlaceIdx--;
+  bsDraw();
+  bsPlaceGuide();
+}
+
+function bsConfirmPlace() {
+  if (!bsPlacing) return;
+  if (bsPlaceIdx < BS_SHIPS.length) {
+    bsMsg('まだ船が残っています。あと ' + (BS_SHIPS.length - bsPlaceIdx) + ' 隻置いてください。');
+    return;
+  }
+  bsPlacing = false;
+  bsDraw();
+  bsMsg('並びが決まりました。上の盤面のマスをタップして魚雷を撃ってください。');
+}
+
+function bsMineClick(idx) {
+  if (!bsPlacing) return;
+  if (bsPlaceIdx >= BS_SHIPS.length) {
+    bsPlaceGuide();
+    return;
+  }
+  var size = BS_SHIPS[bsPlaceIdx];
+  var r = Math.floor(idx / BS_N), c = idx % BS_N;
+  var cells = bsCanPlaceFit(bsMyShips, size, r, c, bsPlaceHoriz);
+  if (!cells) {
+    bsMsg('そこには置けません。ほかの船と重なっています。別のマスを選んでください。');
+    return;
+  }
+  bsMyShips.push({ cells: cells, hits: 0, size: size });
+  bsPlaceIdx++;
+  bsDraw();
+  bsPlaceGuide();
+}
+
+function bsShipAt(ships, idx) {
+  for (var s = 0; s < ships.length; s++) {
+    if (ships[s].cells.indexOf(idx) >= 0) return ships[s];
+  }
+  return null;
+}
+
+function bsAllSunk(ships) {
+  return ships.every(function(s) { return s.hits >= s.size; });
+}
+
+function bsLeftCount(ships) {
+  return ships.filter(function(s) { return s.hits < s.size; }).length;
+}
+
+function bsBuildGrid(elId, clickable) {
+  var el = document.getElementById(elId);
+  el.innerHTML = '';
+  for (var i = 0; i < BS_N * BS_N; i++) {
+    var cell = document.createElement('div');
+    cell.className = 'bs-cell';
+    cell.id = elId + '-' + i;
+    (function(idx) {
+      if (clickable) {
+        cell.addEventListener('click', function() { bsFire(idx); });
+      } else {
+        cell.addEventListener('click', function() { bsMineClick(idx); });
+      }
+    })(i);
+    el.appendChild(cell);
+  }
+}
+
+function bsDraw() {
+  for (var i = 0; i < BS_N * BS_N; i++) {
+    var ec = document.getElementById('bsEnemy-' + i);
+    var es = bsShipAt(bsEnemyShips, i);
+    ec.className = 'bs-cell';
+    ec.textContent = '';
+    if (bsEnemyShot[i]) {
+      if (es) {
+        ec.className += (es.hits >= es.size) ? ' sunk' : ' hit';
+        ec.textContent = '💥';
+      } else {
+        ec.className += ' miss';
+        ec.textContent = '・';
+      }
+    }
+    var mc = document.getElementById('bsMine-' + i);
+    var ms = bsShipAt(bsMyShips, i);
+    mc.className = 'bs-cell';
+    mc.textContent = '';
+    if (ms) {
+      mc.className += ' ship';
+      mc.textContent = '🚢';
+    }
+    if (bsMyShot[i]) {
+      if (ms) {
+        mc.className = 'bs-cell' + ((ms.hits >= ms.size) ? ' sunk' : ' hit');
+        mc.textContent = '💥';
+      } else {
+        mc.className += ' miss';
+        mc.textContent = '・';
+      }
+    }
+  }
+  document.getElementById('bsShots').textContent = String(bsShots);
+  document.getElementById('bsHits').textContent = String(bsHits);
+  document.getElementById('bsLeft').textContent = String(bsLeftCount(bsEnemyShips));
+  bsUpdatePlaceUI();
+}
+
+function bsMsg(t) { document.getElementById('bsMsg').textContent = t; }
+
+function bsReset() {
+  bsEnemyShips = bsPlaceShips();
+  bsMyShips = bsPlaceShips();
+  bsEnemyShot = new Array(BS_N * BS_N).fill(false);
+  bsMyShot = new Array(BS_N * BS_N).fill(false);
+  bsPcTargets = [];
+  bsBusy = false;
+  bsOver = false;
+  bsShots = 0;
+  bsHits = 0;
+  bsPlacing = false;
+  bsPlaceIdx = 0;
+  bsDraw();
+  bsMsg('マスをタップして魚雷を撃ってください。自分の船は「自分で並べる」でも置けます。');
+}
+
+function bsShuffle() {
+  if (bsShots > 0 || bsOver) {
+    bsMsg('並べ直しは、撃ち始める前だけできます。「はじめから」でやり直せます。');
+    return;
+  }
+  bsPlacing = false;
+  bsMyShips = bsPlaceShips();
+  bsDraw();
+  bsMsg('自分の船をおまかせで並べました。マスをタップして魚雷を撃ってください。');
+}
+
+function bsPcChoose() {
+  bsPcTargets = bsPcTargets.filter(function(i) { return !bsMyShot[i]; });
+  // 相手が強くなりすぎないよう、命中後の追い撃ちは半分ほどの確率にする
+  if (bsPcTargets.length > 0 && Math.random() < 0.55) {
+    var t = Math.floor(Math.random() * bsPcTargets.length);
+    return bsPcTargets.splice(t, 1)[0];
+  }
+  var cand = [];
+  for (var i = 0; i < BS_N * BS_N; i++) {
+    if (!bsMyShot[i]) cand.push(i);
+  }
+  return cand[Math.floor(Math.random() * cand.length)];
+}
+
+function bsPcTurn() {
+  if (bsOver) return;
+  var idx = bsPcChoose();
+  bsMyShot[idx] = true;
+  var ship = bsShipAt(bsMyShips, idx);
+  if (ship) {
+    ship.hits++;
+    var r = Math.floor(idx / BS_N), c = idx % BS_N;
+    [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(function(p) {
+      if (p[0] >= 0 && p[0] < BS_N && p[1] >= 0 && p[1] < BS_N) {
+        var n = p[0] * BS_N + p[1];
+        if (!bsMyShot[n] && bsPcTargets.indexOf(n) < 0) bsPcTargets.push(n);
+      }
+    });
+    if (ship.hits >= ship.size) {
+      bsMsg('相手にあなたの船を沈められてしまいました。あなたの番です。');
+    } else {
+      bsMsg('相手の魚雷が命中しました。あなたの番です。');
+    }
+  } else {
+    bsMsg('相手の魚雷ははずれました。あなたの番です。');
+  }
+  bsDraw();
+  if (bsAllSunk(bsMyShips)) {
+    bsOver = true;
+    bsMsg('あなたの船が全部沈んでしまいました。相手の勝ちです。「はじめから」でもう一度遊べます。');
+  }
+  bsBusy = false;
+}
+
+function bsFire(idx) {
+  if (bsOver || bsBusy) return;
+  if (bsPlacing) {
+    bsMsg('先に自分の船を並べて、「この並びで開始」を押してください。');
+    return;
+  }
+  if (bsEnemyShot[idx]) {
+    bsMsg('そのマスはもう撃っています。別のマスを選んでください。');
+    return;
+  }
+  bsEnemyShot[idx] = true;
+  bsShots++;
+  var ship = bsShipAt(bsEnemyShips, idx);
+  if (ship) {
+    ship.hits++;
+    bsHits++;
+    if (ship.hits >= ship.size) {
+      bsMsg('命中！相手の船を沈めました。');
+    } else {
+      bsMsg('命中！相手の船に当たりました。');
+    }
+  } else {
+    bsMsg('はずれ。そこには船がいませんでした。');
+  }
+  bsDraw();
+  if (bsAllSunk(bsEnemyShips)) {
+    bsOver = true;
+    bsMsg('相手の船を全部沈めました。あなたの勝ちです！「はじめから」でもう一度遊べます。');
+    return;
+  }
+  bsBusy = true;
+  setTimeout(bsPcTurn, 800);
+}
+
+bsBuildGrid('bsEnemy', true);
+bsBuildGrid('bsMine', false);
+bsReset();
 
 resetNumber();
 buildMem();
