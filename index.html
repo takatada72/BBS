@@ -184,9 +184,15 @@
     border-radius: 4px;
   }
 
-  .rl-wheel-wrap { position: relative; width: 280px; max-width: 90vw; margin: 10px auto; }
-  .rl-wheel-wrap canvas { width: 100%; height: auto; display: block; border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,0.35); transition: transform 4.2s cubic-bezier(0.12, 0.8, 0.08, 1); }
-  .rl-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; color: #d9534f; z-index: 2; text-shadow: 0 1px 2px #fff; }
+  .rl-layout { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+  .rl-left { flex: 1 1 300px; min-width: 270px; }
+  .rl-right { flex: 1 1 300px; min-width: 270px; }
+  .rl-wheel-wrap { position: relative; width: 340px; max-width: 92vw; margin: 10px auto; }
+  .rl-wheel-wrap canvas { width: 100%; height: auto; display: block; border-radius: 50%; box-shadow: 0 10px 26px rgba(0,0,0,0.55); background: #0a0a0a; }
+  .rl-result { display: none; text-align: center; font-size: 1.7rem; font-weight: bold; margin: 8px auto; padding: 8px 12px; border-radius: 12px; color: #fff; background: #2b2b2b; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+  .rl-result.red { background: #c0392b; }
+  .rl-result.black { background: #1a1a1a; }
+  .rl-result.green { background: #1e8449; }
   .rl-coins { text-align: center; font-size: 1.15rem; font-weight: bold; }
   .rl-coins .num { color: #b8860b; font-size: 1.35rem; }
   .rl-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
@@ -214,6 +220,16 @@
   .rl-rank td.coins { text-align: right; font-weight: bold; color: #b8860b; }
   .rl-name-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
   .rl-name-row input[type="text"] { font-size: 1rem; padding: 7px 10px; border: 1px solid #c9c2b2; border-radius: 6px; width: 180px; }
+  .rl-game { transition: background 1.2s ease, box-shadow 1.2s ease; }
+  .rl-game.rl-dim { background: #141414; box-shadow: inset 0 0 90px rgba(0,0,0,0.9); color: #eee; }
+  .rl-game.rl-dim .rl-right, .rl-game.rl-dim .rl-rank { opacity: 0.45; }
+  .rl-game.rl-dim .rl-wheel-wrap canvas { box-shadow: 0 0 42px rgba(241,196,15,0.75), 0 10px 26px rgba(0,0,0,0.8); }
+  .rl-right, .rl-rank { transition: opacity 1.2s ease; }
+  .rl-glow { outline: 3px solid #f1c40f; outline-offset: 1px; animation: rlGlowPulse 0.55s ease-in-out infinite alternate; z-index: 1; }
+  @keyframes rlGlowPulse { from { box-shadow: 0 0 4px rgba(241,196,15,0.5); } to { box-shadow: 0 0 18px rgba(241,196,15,1); } }
+  .rl-result.rl-bigwin { animation: rlBigWin 0.45s ease-in-out 6 alternate; background: linear-gradient(135deg, #b7950b, #f1c40f, #b7950b); color: #4a3800; }
+  @keyframes rlBigWin { from { transform: scale(1); } to { transform: scale(1.12) rotate(-1deg); } }
+  .rl-maxwin { text-align: center; font-size: 0.98rem; font-weight: bold; color: #b8860b; min-height: 1.4em; margin: 2px 0; }
   .play-link {
     display: inline-block;
     background: #3a4a5a;
@@ -424,26 +440,33 @@
       </p>
       <p style="font-size:0.85rem; color:#777; text-align:center;">撃った回数: <span id="bsShots">0</span> 回 ・ 命中: <span id="bsHits">0</span> 回 ・ 残りの相手の船: <span id="bsLeft">4</span> 隻</p>
     </div>
-    <div class="game">
+    <div class="game rl-game" id="rlGame">
       <h3>ルーレット</h3>
       <p>カジノのようなルーレットです。最初は1,000コイン。チップを選んで、数字や赤・黒など賭けたい場所をタップしてから「回す」を押してください。当たれば配当が戻ってきます（数字は36倍、赤・黒／奇数・偶数／1-18・19-36は2倍、1st12・2nd12・3rd12は3倍）。0が出ると、0以外への賭けはすべてはずれです。</p>
-      <div class="rl-wheel-wrap">
-        <div class="rl-pointer">▼</div>
-        <canvas id="rlWheel" width="560" height="560"></canvas>
+      <div class="rl-layout">
+        <div class="rl-left">
+          <div class="rl-wheel-wrap">
+            <canvas id="rlWheel" width="560" height="560"></canvas>
+          </div>
+          <div class="rl-result" id="rlResult"></div>
+          <p class="msg" id="rlMsg" style="text-align:center;">チップを選んで、賭ける場所をタップしてください。</p>
+          <p class="rl-coins">🪙 コイン: <span class="num" id="rlCoins">1,000</span> 枚</p>
+          <p style="text-align:center;">
+            <button class="btn" id="rlSpinBtn" onclick="rlSpin()">回す</button>
+            <button class="btn-sub" id="rlClearBtn" onclick="rlClearBets()">賭けを取り消す</button>
+            <button class="btn-sub" id="rlRefillBtn" onclick="rlRefill()" style="display:none;">コインを補充（1,000に戻す）</button>
+          </p>
+          <p style="font-size:0.85rem; color:#777; text-align:center;">前回の出目: <span id="rlHistory">まだありません</span></p>
+        </div>
+        <div class="rl-right">
+          <p style="text-align:center; margin-bottom:2px; font-size:0.9rem;">チップの額を選ぶ</p>
+          <div class="rl-chips" id="rlChips"></div>
+          <div class="rl-board" id="rlBoard"></div>
+          <div class="rl-outside" id="rlOutside"></div>
+          <p style="text-align:center; font-size:0.92rem;">賭けている合計: <strong id="rlBetTotal">0</strong> コイン</p>
+          <p class="rl-maxwin" id="rlMaxWin"></p>
+        </div>
       </div>
-      <p class="msg" id="rlMsg" style="text-align:center;">チップを選んで、賭ける場所をタップしてください。</p>
-      <p class="rl-coins">🪙 コイン: <span class="num" id="rlCoins">1,000</span> 枚</p>
-      <p style="text-align:center; margin-bottom:2px; font-size:0.9rem;">チップの額を選ぶ</p>
-      <div class="rl-chips" id="rlChips"></div>
-      <div class="rl-board" id="rlBoard"></div>
-      <div class="rl-outside" id="rlOutside"></div>
-      <p style="text-align:center; font-size:0.92rem;">賭けている合計: <strong id="rlBetTotal">0</strong> コイン</p>
-      <p style="text-align:center;">
-        <button class="btn" id="rlSpinBtn" onclick="rlSpin()">回す</button>
-        <button class="btn-sub" id="rlClearBtn" onclick="rlClearBets()">賭けを取り消す</button>
-        <button class="btn-sub" id="rlRefillBtn" onclick="rlRefill()" style="display:none;">コインを補充（1,000に戻す）</button>
-      </p>
-      <p style="font-size:0.85rem; color:#777; text-align:center;">前回の出目: <span id="rlHistory">まだありません</span></p>
       <div class="rl-rank">
         <p style="text-align:center; font-weight:bold; margin-bottom:4px;">🏆 ランキング（1位〜5位）</p>
         <table>
@@ -1175,7 +1198,10 @@ var rlCoins = 1000;
 var rlChip = 10;
 var rlBets = {}; /* key: 'n5' や 'red' など -> 賭けたコイン数 */
 var rlSpinning = false;
-var rlRotation = 0;
+var rlRotorAngle = 0;      /* 数字ホイール（ローター）の回転角（度） */
+var rlBallAngle = -40;     /* ボールの角度（度） */
+var rlBallRadius = 0;      /* ボールの中心からの距離（0なら表示しない） */
+var rlHighlight = -1;      /* 光らせる出目（-1ならなし） */
 var rlHistory = [];
 
 function rlColorName(n) { return n === 0 ? '緑' : (RL_RED[n] ? '赤' : '黒'); }
@@ -1197,54 +1223,176 @@ function rlPayoutFor(key, amount, result) {
   return 0;
 }
 function rlMsg(t) { document.getElementById('rlMsg').textContent = t; }
+function rlMaxPayout() {
+  var best = 0;
+  for (var r = 0; r <= 36; r++) {
+    var sum = 0;
+    for (var k in rlBets) { sum += rlPayoutFor(k, rlBets[k], r); }
+    if (sum > best) { best = sum; }
+  }
+  return best;
+}
+function rlResultInfo(result) {
+  var payout = 0;
+  for (var k in rlBets) { payout += rlPayoutFor(k, rlBets[k], result); }
+  var idx = RL_ORDER.indexOf(result);
+  var neighbors = [RL_ORDER[(idx + 36) % 37], RL_ORDER[(idx + 1) % 37]];
+  var near = -1;
+  for (var i = 0; i < neighbors.length; i++) {
+    if (rlBets['n' + neighbors[i]]) { near = neighbors[i]; break; }
+  }
+  var numberHit = !!rlBets['n' + result];
+  return {
+    payout: payout,
+    betTotal: rlBetTotal(),
+    numberHit: numberHit,
+    near: numberHit ? -1 : near,
+    bigWin: numberHit || (rlBetTotal() > 0 && payout >= rlBetTotal() * 10)
+  };
+}
+/* 心拍音と振動（回すボタンを押したときだけ始まる） */
+function rlStartHeartbeat(durationMs) {
+  var ctx = null;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { ctx = new AC(); if (ctx.resume) { ctx.resume(); } }
+  } catch (e) { ctx = null; }
+  function thump(at, vol) {
+    if (!ctx) { return; }
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = 52;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(at); o.stop(at + 0.25);
+  }
+  var elapsed = durationMs * 0.42;
+  while (elapsed < durationMs - 250) {
+    var frac = elapsed / durationMs;
+    var interval = 950 - 600 * Math.max(0, (frac - 0.42) / 0.58);
+    (function(delay, vol) {
+      setTimeout(function() {
+        if (!rlSpinning) { return; }
+        if (ctx) {
+          var now = ctx.currentTime;
+          thump(now, vol);
+          thump(now + 0.16, vol * 0.65);
+        }
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          try { navigator.vibrate([45, 70, 35]); } catch (e) { /* 対応していない端末では何もしない */ }
+        }
+      }, delay);
+    })(elapsed, 0.12 + 0.3 * frac);
+    elapsed += interval;
+  }
+}
 
 function rlDrawWheel() {
   var cv = document.getElementById('rlWheel');
   var ctx = cv.getContext('2d');
-  var cx = 280, cy = 280, R = 272;
+  var cx = 280, cy = 280;
   var seg = Math.PI * 2 / 37;
+  var rot = rlRotorAngle * Math.PI / 180;
   ctx.clearRect(0, 0, 560, 560);
-  /* 外枠 */
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = '#5d4037'; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, R - 14, 0, Math.PI * 2);
-  ctx.fillStyle = '#2b2b2b'; ctx.fill();
+
+  /* 黒い器（ボウル） */
+  var bowl = ctx.createRadialGradient(cx - 70, cy - 90, 60, cx, cy, 280);
+  bowl.addColorStop(0, '#4a4a4a');
+  bowl.addColorStop(0.55, '#1c1c1c');
+  bowl.addColorStop(1, '#000000');
+  ctx.beginPath(); ctx.arc(cx, cy, 276, 0, Math.PI * 2);
+  ctx.fillStyle = bowl; ctx.fill();
+  /* 器の縁の光 */
+  ctx.beginPath(); ctx.arc(cx, cy, 270, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(120,220,230,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 258, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2; ctx.stroke();
+  /* ボールが転がる内側の縁（トラック） */
+  var track = ctx.createRadialGradient(cx, cy, 218, cx, cy, 256);
+  track.addColorStop(0, '#101010');
+  track.addColorStop(0.7, '#2e2e2e');
+  track.addColorStop(1, '#050505');
+  ctx.beginPath(); ctx.arc(cx, cy, 256, 0, Math.PI * 2);
+  ctx.fillStyle = track; ctx.fill();
+  /* 器の斜面の目印（ダイヤモンド） */
+  for (var d = 0; d < 8; d++) {
+    var da = d * Math.PI / 4 + Math.PI / 8;
+    ctx.save();
+    ctx.translate(cx + Math.cos(da) * 240, cy + Math.sin(da) * 240);
+    ctx.rotate(da + Math.PI / 4);
+    ctx.fillStyle = '#c9a227';
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.restore();
+  }
+
+  /* 数字ホイール（ローター） */
   for (var i = 0; i < 37; i++) {
     var n = RL_ORDER[i];
-    var a0 = -Math.PI / 2 + i * seg - seg / 2;
+    var a0 = -Math.PI / 2 + i * seg - seg / 2 + rot;
     var a1 = a0 + seg;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, R - 18, a0, a1);
+    ctx.arc(cx, cy, 222, a0, a1);
+    ctx.arc(cx, cy, 148, a1, a0, true);
     ctx.closePath();
-    ctx.fillStyle = n === 0 ? '#1e8449' : (RL_RED[n] ? '#c0392b' : '#212121');
+    ctx.fillStyle = n === 0 ? '#1e8449' : (RL_RED[n] ? '#b03a2e' : '#161616');
+    if (n === rlHighlight) { ctx.fillStyle = '#f1c40f'; }
     ctx.fill();
     ctx.strokeStyle = '#d5c9a3';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    /* 数字 */
     var am = (a0 + a1) / 2;
     ctx.save();
-    ctx.translate(cx + Math.cos(am) * (R - 48), cy + Math.sin(am) * (R - 48));
+    ctx.translate(cx + Math.cos(am) * 196, cy + Math.sin(am) * 196);
     ctx.rotate(am + Math.PI / 2);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 25px sans-serif';
+    ctx.fillStyle = n === rlHighlight ? '#000' : '#fff';
+    ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(n), 0, 0);
     ctx.restore();
   }
-  /* 中心 */
-  ctx.beginPath(); ctx.arc(cx, cy, 118, 0, Math.PI * 2);
-  ctx.fillStyle = '#145a32'; ctx.fill();
-  ctx.strokeStyle = '#d5c9a3'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2);
-  ctx.fillStyle = '#b7950b'; ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 30px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('🎡', cx, cy + 2);
+  /* ポケットの仕切り（外周の金具） */
+  ctx.beginPath(); ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+  ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 146, 0, Math.PI * 2);
+  ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3; ctx.stroke();
+
+  /* 中心の円錐と軸 */
+  var cone = ctx.createRadialGradient(cx - 40, cy - 50, 20, cx, cy, 148);
+  cone.addColorStop(0, '#3d3d3d');
+  cone.addColorStop(0.6, '#191919');
+  cone.addColorStop(1, '#000000');
+  ctx.beginPath(); ctx.arc(cx, cy, 146, 0, Math.PI * 2);
+  ctx.fillStyle = cone; ctx.fill();
+  for (var sp = 0; sp < 4; sp++) {
+    var sa = rot + sp * Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(sa) * 140, cy + Math.sin(sa) * 140);
+    ctx.strokeStyle = 'rgba(201,162,39,0.7)'; ctx.lineWidth = 5; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+  ctx.fillStyle = '#c9a227'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx - 10, cy - 12, 12, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
+
+  /* ボール */
+  if (rlBallRadius > 0) {
+    var ba = rlBallAngle * Math.PI / 180;
+    var bx = cx + Math.cos(ba) * rlBallRadius;
+    var by = cy + Math.sin(ba) * rlBallRadius;
+    ctx.beginPath(); ctx.arc(bx + 4, by + 6, 13, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
+    var ball = ctx.createRadialGradient(bx - 5, by - 6, 2, bx, by, 14);
+    ball.addColorStop(0, '#ffffff');
+    ball.addColorStop(0.7, '#e8e8e8');
+    ball.addColorStop(1, '#9a9a9a');
+    ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2);
+    ctx.fillStyle = ball; ctx.fill();
+  }
 }
 
 function rlBuildBoard() {
@@ -1262,7 +1410,7 @@ function rlBuildBoard() {
   board.innerHTML = '';
   var zero = document.createElement('button');
   zero.type = 'button';
-  zero.className = 'rl-num green';
+  zero.className = 'rl-num green' + (rlSpinning && rlBets['n0'] ? ' rl-glow' : '');
   zero.innerHTML = '0' + rlBadge('n0');
   zero.onclick = function() { rlPlaceBet('n0', '0'); };
   board.appendChild(zero);
@@ -1270,7 +1418,7 @@ function rlBuildBoard() {
     (function(num) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'rl-num ' + (RL_RED[num] ? 'red' : 'black');
+      b.className = 'rl-num ' + (RL_RED[num] ? 'red' : 'black') + (rlSpinning && rlBets['n' + num] ? ' rl-glow' : '');
       b.innerHTML = num + rlBadge('n' + num);
       b.onclick = function() { rlPlaceBet('n' + num, String(num)); };
       board.appendChild(b);
@@ -1281,7 +1429,7 @@ function rlBuildBoard() {
   RL_OUTSIDE.forEach(function(o) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'rl-out ' + o.cls;
+    b.className = 'rl-out ' + o.cls + (rlSpinning && rlBets[o.key] ? ' rl-glow' : '');
     b.innerHTML = o.label + rlBadge(o.key);
     b.onclick = function() { rlPlaceBet(o.key, o.label); };
     out.appendChild(b);
@@ -1294,6 +1442,8 @@ function rlBadge(key) {
 function rlUpdate() {
   document.getElementById('rlCoins').textContent = rlFmt(rlCoins);
   document.getElementById('rlBetTotal').textContent = rlFmt(rlBetTotal());
+  document.getElementById('rlMaxWin').textContent = rlBetTotal() > 0
+    ? '✨ 当たれば最大 ' + rlFmt(rlMaxPayout()) + ' コイン戻る！' : '';
   document.getElementById('rlSpinBtn').disabled = rlSpinning || rlBetTotal() === 0;
   document.getElementById('rlClearBtn').disabled = rlSpinning || rlBetTotal() === 0;
   document.getElementById('rlRefillBtn').style.display =
@@ -1334,34 +1484,111 @@ function rlRefill() {
 function rlSpin() {
   if (rlSpinning || rlBetTotal() === 0) { return; }
   rlSpinning = true;
+  rlHighlight = -1;
+  var resultBox = document.getElementById('rlResult');
+  resultBox.style.display = 'none';
   var result = Math.floor(Math.random() * 37);
   var idx = RL_ORDER.indexOf(result);
-  var seg = 360 / 37;
-  var targetMod = ((360 - idx * seg) % 360 + 360) % 360;
-  var currentMod = ((rlRotation % 360) + 360) % 360;
-  var delta = ((targetMod - currentMod) + 360) % 360;
-  rlRotation += 360 * 5 + delta;
-  var cv = document.getElementById('rlWheel');
-  cv.style.transform = 'rotate(' + rlRotation + 'deg)';
-  rlMsg('ボールが転がっています…');
+  var segDeg = 360 / 37;
+
+  /* ローターはゆっくり回り、ボールは逆向きに器の縁を何周も回る */
+  var rotorStart = rlRotorAngle;
+  var rotorTravel = 360 * 2 + Math.random() * 180;
+  var rotorEnd = rotorStart + rotorTravel;
+  /* 最後にボールが止まる角度＝出目ポケットの中心角 */
+  var pocketEnd = -90 + idx * segDeg + rotorEnd;
+  var ballStart = rlBallAngle;
+  var ballEnd = pocketEnd;
+  while (ballEnd > ballStart - 360 * 13) { ballEnd -= 360; }
+
+  var DURATION = 11500;
+  var startTime = null;
+  var phase = 0;
+  rlMsg('ボールが器の縁を勢いよく回っています！');
   rlUpdate();
-  setTimeout(function() { rlSettle(result); }, 4400);
+  rlStartHeartbeat(DURATION);
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function frame(now) {
+    if (startTime === null) { startTime = now; }
+    var t = Math.min(1, (now - startTime) / DURATION);
+    /* ローター: だんだん遅くなる */
+    rlRotorAngle = rotorStart + rotorTravel * easeOutCubic(t);
+    /* ボール: 最後まで勢いを残し、終盤はポケットを1つずつ進む */
+    var bt = 1 - Math.pow(1 - t, 2.2);
+    rlBallAngle = ballStart + (ballEnd - ballStart) * bt;
+    /* ボールの半径: 縁を回り、後半に内側へ落ちて跳ねる */
+    if (t < 0.62) {
+      rlBallRadius = 240;
+    } else if (t < 0.88) {
+      var ft = (t - 0.62) / 0.26;
+      rlBallRadius = 240 - 52 * (ft * ft);
+    } else {
+      var jt = (t - 0.88) / 0.12;
+      /* 止まる直前に一度大きく跳ねて、外れそうになる */
+      var hop = Math.exp(-Math.pow((jt - 0.45) / 0.13, 2));
+      rlBallRadius = 188 + Math.abs(Math.sin(jt * Math.PI * 3)) * 12 * (1 - jt) + hop * 34;
+      rlBallAngle += Math.sin(jt * Math.PI * 4) * 2.5 * (1 - jt) - hop * segDeg * 0.9;
+    }
+    if (t >= 0.42 && phase === 0) { phase = 1; rlMsg('ドキドキ…'); }
+    if (t >= 0.68 && phase === 1) {
+      phase = 2;
+      rlMsg('だんだん遅くなってきました…');
+      document.getElementById('rlGame').classList.add('rl-dim');
+    }
+    if (t >= 0.84 && phase === 2) { phase = 3; rlMsg('止まる…止まる…！'); }
+    if (t >= 0.935 && phase === 3) { phase = 4; rlMsg('跳ねた！？'); }
+    rlDrawWheel();
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      rlRotorAngle = rotorEnd;
+      rlBallAngle = pocketEnd;
+      rlBallRadius = 188;
+      rlHighlight = result;
+      rlDrawWheel();
+      var box = document.getElementById('rlResult');
+      var info = rlResultInfo(result);
+      box.className = 'rl-result ' + (result === 0 ? 'green' : (RL_RED[result] ? 'red' : 'black'))
+        + (info.bigWin ? ' rl-bigwin' : '');
+      box.textContent = info.bigWin
+        ? '🎉🎉 大当たり！ 出目は ' + result + '（' + rlColorName(result) + '）！'
+        : '🎉 出目は ' + result + '（' + rlColorName(result) + '）！';
+      box.style.display = 'block';
+      setTimeout(function() { rlSettle(result); }, 700);
+    }
+  }
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(frame);
+  } else {
+    rlRotorAngle = rotorEnd;
+    rlBallAngle = pocketEnd;
+    rlBallRadius = 188;
+    rlHighlight = result;
+    rlDrawWheel();
+    rlSettle(result);
+  }
 }
 
 function rlSettle(result) {
-  var betTotal = rlBetTotal();
-  var payout = 0;
-  for (var k in rlBets) { payout += rlPayoutFor(k, rlBets[k], result); }
+  var info = rlResultInfo(result);
+  var betTotal = info.betTotal;
+  var payout = info.payout;
+  document.getElementById('rlGame').classList.remove('rl-dim');
   rlCoins += payout;
   rlBets = {};
   rlSpinning = false;
   rlHistory.unshift(result);
   rlHistory = rlHistory.slice(0, 8);
   var head = '出目は ' + result + '（' + rlColorName(result) + '）でした。';
-  if (payout > 0) {
-    rlMsg(head + ' 当たり！ 配当 ' + rlFmt(payout) + ' コインが戻りました（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。');
+  if (info.bigWin) {
+    rlMsg(head + ' 🎉🎉 大当たり！ 配当 ' + rlFmt(payout) + ' コインが戻りました（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。');
+  } else if (payout > 0) {
+    rlMsg(head + ' 当たり！ 配当 ' + rlFmt(payout) + ' コインが戻りました（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。'
+      + (info.near >= 0 ? ' 惜しい、隣の ' + info.near + ' だった…！' : ''));
   } else {
-    rlMsg(head + ' 残念、はずれでした（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。');
+    rlMsg(head + ' 残念、はずれでした（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。'
+      + (info.near >= 0 ? ' 惜しい、隣の ' + info.near + ' だった…！' : ''));
   }
   if (rlCoins < 10) {
     rlMsg(document.getElementById('rlMsg').textContent + ' コインが少なくなりました。「コインを補充」で1,000枚に戻せます。');
