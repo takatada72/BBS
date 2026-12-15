@@ -183,6 +183,37 @@
     background: #d9534f;
     border-radius: 4px;
   }
+
+  .rl-wheel-wrap { position: relative; width: 280px; max-width: 90vw; margin: 10px auto; }
+  .rl-wheel-wrap canvas { width: 100%; height: auto; display: block; border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,0.35); transition: transform 4.2s cubic-bezier(0.12, 0.8, 0.08, 1); }
+  .rl-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; color: #d9534f; z-index: 2; text-shadow: 0 1px 2px #fff; }
+  .rl-coins { text-align: center; font-size: 1.15rem; font-weight: bold; }
+  .rl-coins .num { color: #b8860b; font-size: 1.35rem; }
+  .rl-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .rl-chip { border: 3px dashed #fff; border-radius: 50%; width: 52px; height: 52px; font-weight: bold; font-size: 0.85rem; color: #fff; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+  .rl-chip.c10 { background: #4a7fb5; }
+  .rl-chip.c50 { background: #3d9970; }
+  .rl-chip.c100 { background: #c0392b; }
+  .rl-chip.c500 { background: #6c3483; }
+  .rl-chip.sel { outline: 3px solid #e8a33d; outline-offset: 2px; transform: scale(1.12); }
+  .rl-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-width: 420px; margin: 10px auto; }
+  .rl-num { position: relative; border: none; border-radius: 6px; padding: 9px 0; font-size: 0.95rem; font-weight: bold; color: #fff; cursor: pointer; }
+  .rl-num.red { background: #c0392b; }
+  .rl-num.black { background: #2b2b2b; }
+  .rl-num.green { background: #1e8449; grid-column: span 6; }
+  .rl-num:active { opacity: 0.75; }
+  .rl-outside { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 420px; margin: 4px auto; }
+  .rl-out { position: relative; border: 2px solid #1e8449; background: #145a32; color: #fff; border-radius: 6px; padding: 9px 0; font-size: 0.92rem; font-weight: bold; cursor: pointer; }
+  .rl-out.red { background: #c0392b; border-color: #922b21; }
+  .rl-out.black { background: #2b2b2b; border-color: #000; }
+  .rl-out:active { opacity: 0.75; }
+  .rl-bet-badge { position: absolute; top: -7px; right: -4px; background: #f7dc6f; color: #7d6608; border: 2px dashed #b7950b; border-radius: 50%; min-width: 26px; height: 26px; line-height: 22px; font-size: 0.68rem; font-weight: bold; padding: 0 2px; }
+  .rl-rank { max-width: 420px; margin: 8px auto; }
+  .rl-rank table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .rl-rank th, .rl-rank td { border-bottom: 1px solid #e5ddcb; padding: 5px 8px; text-align: left; }
+  .rl-rank td.coins { text-align: right; font-weight: bold; color: #b8860b; }
+  .rl-name-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .rl-name-row input[type="text"] { font-size: 1rem; padding: 7px 10px; border: 1px solid #c9c2b2; border-radius: 6px; width: 180px; }
   .play-link {
     display: inline-block;
     background: #3a4a5a;
@@ -283,6 +314,7 @@
       <li>2026年11月27日：ゲームコーナーに「さいころゾロ目チャレンジ」を追加しました。</li>
       <li>2026年12月4日：ゲームコーナーに「タイミング止め」を追加しました。</li>
       <li>2026年12月11日：ゲームコーナーに「魚雷戦ゲーム」（PC対戦）を追加しました。</li>
+      <li>2026年12月15日：ゲームコーナーにカジノ風「ルーレット」を追加しました。コインを賭けて、ランキングにも挑戦できます。</li>
     </ul>
     <p style="font-size:0.92rem; margin-bottom:0;">
       ここは、見た人がちょっと遊んで楽しめるものを置いていく場所です。
@@ -392,6 +424,39 @@
       </p>
       <p style="font-size:0.85rem; color:#777; text-align:center;">撃った回数: <span id="bsShots">0</span> 回 ・ 命中: <span id="bsHits">0</span> 回 ・ 残りの相手の船: <span id="bsLeft">4</span> 隻</p>
     </div>
+    <div class="game">
+      <h3>ルーレット</h3>
+      <p>カジノのようなルーレットです。最初は1,000コイン。チップを選んで、数字や赤・黒など賭けたい場所をタップしてから「回す」を押してください。当たれば配当が戻ってきます（数字は36倍、赤・黒／奇数・偶数／1-18・19-36は2倍、1st12・2nd12・3rd12は3倍）。0が出ると、0以外への賭けはすべてはずれです。</p>
+      <div class="rl-wheel-wrap">
+        <div class="rl-pointer">▼</div>
+        <canvas id="rlWheel" width="560" height="560"></canvas>
+      </div>
+      <p class="msg" id="rlMsg" style="text-align:center;">チップを選んで、賭ける場所をタップしてください。</p>
+      <p class="rl-coins">🪙 コイン: <span class="num" id="rlCoins">1,000</span> 枚</p>
+      <p style="text-align:center; margin-bottom:2px; font-size:0.9rem;">チップの額を選ぶ</p>
+      <div class="rl-chips" id="rlChips"></div>
+      <div class="rl-board" id="rlBoard"></div>
+      <div class="rl-outside" id="rlOutside"></div>
+      <p style="text-align:center; font-size:0.92rem;">賭けている合計: <strong id="rlBetTotal">0</strong> コイン</p>
+      <p style="text-align:center;">
+        <button class="btn" id="rlSpinBtn" onclick="rlSpin()">回す</button>
+        <button class="btn-sub" id="rlClearBtn" onclick="rlClearBets()">賭けを取り消す</button>
+        <button class="btn-sub" id="rlRefillBtn" onclick="rlRefill()" style="display:none;">コインを補充（1,000に戻す）</button>
+      </p>
+      <p style="font-size:0.85rem; color:#777; text-align:center;">前回の出目: <span id="rlHistory">まだありません</span></p>
+      <div class="rl-rank">
+        <p style="text-align:center; font-weight:bold; margin-bottom:4px;">🏆 ランキング（1位〜5位）</p>
+        <table>
+          <thead><tr><th>順位</th><th>名前</th><th style="text-align:right;">コイン</th></tr></thead>
+          <tbody id="rlRankBody"></tbody>
+        </table>
+        <div class="rl-name-row">
+          <input type="text" id="rlName" maxlength="12" placeholder="名前（12文字まで）">
+          <button class="btn-sub" onclick="rlRecord()">今のコイン数を記録</button>
+        </div>
+        <p style="font-size:0.82rem; color:#777; text-align:center;">ランキングは、このブラウザの中だけに保存されます。</p>
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -448,7 +513,8 @@
         <li>第4版「絵合わせゲーム追加」 2026年11月20日〜2026年11月27日（閲覧数: 3 回）</li>
         <li>第5版「さいころゾロ目チャレンジ追加」 2026年11月27日〜2026年12月4日（閲覧数: 1 回）</li>
         <li>第6版「タイミング止め追加」 2026年12月4日〜2026年12月11日（閲覧数: 1 回）</li>
-        <li>第7版「魚雷戦ゲーム追加」 2026年12月11日〜 （この版の閲覧数: <span id="logViewV7">読み込み中…</span> 回）</li>
+        <li>第7版「魚雷戦ゲーム追加」 2026年12月11日〜2026年12月15日（閲覧数: 11 回）</li>
+        <li>第8版「ルーレット追加」 2026年12月15日〜 （この版の閲覧数: <span id="logViewV8">読み込み中…</span> 回）</li>
       </ul>
     </details>
   </div>
@@ -456,14 +522,14 @@
 
 <footer>
   公開板（自分勝手に公開しています）<br>
-  現在の版: 第7版「魚雷戦ゲーム追加」<br>
+  現在の版: 第8版「ルーレット追加」<br>
   この版の閲覧回数: <span id="viewCount">読み込み中…</span> 回
 </footer>
 
 <script>
 var COUNTER_BASE = 'https://abacus.jasoncameron.dev';
 var COPY_PATH = '/takatada72-bbs/invite-copy';
-var VIEW_PATH = '/takatada72-bbs/views-v7';
+var VIEW_PATH = '/takatada72-bbs/views-v8';
 
 function showCopyCount(value) {
   document.getElementById('copyCount').textContent = value;
@@ -494,12 +560,12 @@ function hitViewCount() {
     .then(function(d) {
       var v = (typeof d.value === 'number') ? d.value : '-';
       document.getElementById('viewCount').textContent = v;
-      var logEl = document.getElementById('logViewV7');
+      var logEl = document.getElementById('logViewV8');
       if (logEl) { logEl.textContent = v; }
     })
     .catch(function() {
       document.getElementById('viewCount').textContent = '-';
-      var logEl = document.getElementById('logViewV7');
+      var logEl = document.getElementById('logViewV8');
       if (logEl) { logEl.textContent = '-'; }
     });
 }
@@ -1089,6 +1155,269 @@ function bsFire(idx) {
 bsBuildGrid('bsEnemy', true);
 bsBuildGrid('bsMine', false);
 bsReset();
+
+/* ルーレット */
+var RL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+var RL_RED = {1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
+var RL_CHIPS = [10, 50, 100, 500];
+var RL_OUTSIDE = [
+  { key: 'red',   label: '赤',     cls: 'red',   mult: 2, test: function(n) { return !!RL_RED[n]; } },
+  { key: 'black', label: '黒',     cls: 'black', mult: 2, test: function(n) { return n !== 0 && !RL_RED[n]; } },
+  { key: 'odd',   label: '奇数',   cls: '',      mult: 2, test: function(n) { return n !== 0 && n % 2 === 1; } },
+  { key: 'even',  label: '偶数',   cls: '',      mult: 2, test: function(n) { return n !== 0 && n % 2 === 0; } },
+  { key: 'low',   label: '1-18',   cls: '',      mult: 2, test: function(n) { return n >= 1 && n <= 18; } },
+  { key: 'high',  label: '19-36',  cls: '',      mult: 2, test: function(n) { return n >= 19 && n <= 36; } },
+  { key: 'd1',    label: '1st12',  cls: '',      mult: 3, test: function(n) { return n >= 1 && n <= 12; } },
+  { key: 'd2',    label: '2nd12',  cls: '',      mult: 3, test: function(n) { return n >= 13 && n <= 24; } },
+  { key: 'd3',    label: '3rd12',  cls: '',      mult: 3, test: function(n) { return n >= 25 && n <= 36; } }
+];
+var rlCoins = 1000;
+var rlChip = 10;
+var rlBets = {}; /* key: 'n5' や 'red' など -> 賭けたコイン数 */
+var rlSpinning = false;
+var rlRotation = 0;
+var rlHistory = [];
+
+function rlColorName(n) { return n === 0 ? '緑' : (RL_RED[n] ? '赤' : '黒'); }
+function rlFmt(v) { return v.toLocaleString('ja-JP'); }
+function rlBetTotal() {
+  var t = 0;
+  for (var k in rlBets) { t += rlBets[k]; }
+  return t;
+}
+function rlPayoutFor(key, amount, result) {
+  if (key.charAt(0) === 'n') {
+    return (parseInt(key.slice(1), 10) === result) ? amount * 36 : 0;
+  }
+  for (var i = 0; i < RL_OUTSIDE.length; i++) {
+    if (RL_OUTSIDE[i].key === key) {
+      return RL_OUTSIDE[i].test(result) ? amount * RL_OUTSIDE[i].mult : 0;
+    }
+  }
+  return 0;
+}
+function rlMsg(t) { document.getElementById('rlMsg').textContent = t; }
+
+function rlDrawWheel() {
+  var cv = document.getElementById('rlWheel');
+  var ctx = cv.getContext('2d');
+  var cx = 280, cy = 280, R = 272;
+  var seg = Math.PI * 2 / 37;
+  ctx.clearRect(0, 0, 560, 560);
+  /* 外枠 */
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = '#5d4037'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#2b2b2b'; ctx.fill();
+  for (var i = 0; i < 37; i++) {
+    var n = RL_ORDER[i];
+    var a0 = -Math.PI / 2 + i * seg - seg / 2;
+    var a1 = a0 + seg;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R - 18, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = n === 0 ? '#1e8449' : (RL_RED[n] ? '#c0392b' : '#212121');
+    ctx.fill();
+    ctx.strokeStyle = '#d5c9a3';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    /* 数字 */
+    var am = (a0 + a1) / 2;
+    ctx.save();
+    ctx.translate(cx + Math.cos(am) * (R - 48), cy + Math.sin(am) * (R - 48));
+    ctx.rotate(am + Math.PI / 2);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 25px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(n), 0, 0);
+    ctx.restore();
+  }
+  /* 中心 */
+  ctx.beginPath(); ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+  ctx.fillStyle = '#145a32'; ctx.fill();
+  ctx.strokeStyle = '#d5c9a3'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+  ctx.fillStyle = '#b7950b'; ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🎡', cx, cy + 2);
+}
+
+function rlBuildBoard() {
+  var chips = document.getElementById('rlChips');
+  chips.innerHTML = '';
+  RL_CHIPS.forEach(function(v) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rl-chip c' + v + (v === rlChip ? ' sel' : '');
+    b.textContent = v;
+    b.onclick = function() { rlChip = v; rlBuildBoard(); };
+    chips.appendChild(b);
+  });
+  var board = document.getElementById('rlBoard');
+  board.innerHTML = '';
+  var zero = document.createElement('button');
+  zero.type = 'button';
+  zero.className = 'rl-num green';
+  zero.innerHTML = '0' + rlBadge('n0');
+  zero.onclick = function() { rlPlaceBet('n0', '0'); };
+  board.appendChild(zero);
+  for (var n = 1; n <= 36; n++) {
+    (function(num) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rl-num ' + (RL_RED[num] ? 'red' : 'black');
+      b.innerHTML = num + rlBadge('n' + num);
+      b.onclick = function() { rlPlaceBet('n' + num, String(num)); };
+      board.appendChild(b);
+    })(n);
+  }
+  var out = document.getElementById('rlOutside');
+  out.innerHTML = '';
+  RL_OUTSIDE.forEach(function(o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rl-out ' + o.cls;
+    b.innerHTML = o.label + rlBadge(o.key);
+    b.onclick = function() { rlPlaceBet(o.key, o.label); };
+    out.appendChild(b);
+  });
+}
+function rlBadge(key) {
+  return rlBets[key] ? '<span class="rl-bet-badge">' + rlBets[key] + '</span>' : '';
+}
+
+function rlUpdate() {
+  document.getElementById('rlCoins').textContent = rlFmt(rlCoins);
+  document.getElementById('rlBetTotal').textContent = rlFmt(rlBetTotal());
+  document.getElementById('rlSpinBtn').disabled = rlSpinning || rlBetTotal() === 0;
+  document.getElementById('rlClearBtn').disabled = rlSpinning || rlBetTotal() === 0;
+  document.getElementById('rlRefillBtn').style.display =
+    (!rlSpinning && rlCoins < 10 && rlBetTotal() === 0) ? '' : 'none';
+  document.getElementById('rlHistory').textContent = rlHistory.length
+    ? rlHistory.map(function(n) { return n + '(' + rlColorName(n) + ')'; }).join('、')
+    : 'まだありません';
+  rlBuildBoard();
+}
+
+function rlPlaceBet(key, label) {
+  if (rlSpinning) { return; }
+  if (rlCoins < rlChip) {
+    rlMsg('コインが足りません。チップの額を小さくするか、賭けを取り消してください。');
+    return;
+  }
+  rlCoins -= rlChip;
+  rlBets[key] = (rlBets[key] || 0) + rlChip;
+  rlMsg('「' + label + '」に ' + rlChip + ' コイン賭けました。ほかの場所にも賭けられます。準備ができたら「回す」を押してください。');
+  rlUpdate();
+}
+
+function rlClearBets() {
+  if (rlSpinning) { return; }
+  rlCoins += rlBetTotal();
+  rlBets = {};
+  rlMsg('賭けを取り消しました。コインは戻っています。');
+  rlUpdate();
+}
+
+function rlRefill() {
+  rlCoins = 1000;
+  rlBets = {};
+  rlMsg('コインを1,000枚に補充しました。もう一度挑戦できます。');
+  rlUpdate();
+}
+
+function rlSpin() {
+  if (rlSpinning || rlBetTotal() === 0) { return; }
+  rlSpinning = true;
+  var result = Math.floor(Math.random() * 37);
+  var idx = RL_ORDER.indexOf(result);
+  var seg = 360 / 37;
+  var targetMod = ((360 - idx * seg) % 360 + 360) % 360;
+  var currentMod = ((rlRotation % 360) + 360) % 360;
+  var delta = ((targetMod - currentMod) + 360) % 360;
+  rlRotation += 360 * 5 + delta;
+  var cv = document.getElementById('rlWheel');
+  cv.style.transform = 'rotate(' + rlRotation + 'deg)';
+  rlMsg('ボールが転がっています…');
+  rlUpdate();
+  setTimeout(function() { rlSettle(result); }, 4400);
+}
+
+function rlSettle(result) {
+  var betTotal = rlBetTotal();
+  var payout = 0;
+  for (var k in rlBets) { payout += rlPayoutFor(k, rlBets[k], result); }
+  rlCoins += payout;
+  rlBets = {};
+  rlSpinning = false;
+  rlHistory.unshift(result);
+  rlHistory = rlHistory.slice(0, 8);
+  var head = '出目は ' + result + '（' + rlColorName(result) + '）でした。';
+  if (payout > 0) {
+    rlMsg(head + ' 当たり！ 配当 ' + rlFmt(payout) + ' コインが戻りました（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。');
+  } else {
+    rlMsg(head + ' 残念、はずれでした（賭けた合計 ' + rlFmt(betTotal) + ' コイン）。');
+  }
+  if (rlCoins < 10) {
+    rlMsg(document.getElementById('rlMsg').textContent + ' コインが少なくなりました。「コインを補充」で1,000枚に戻せます。');
+  }
+  rlUpdate();
+}
+
+/* ランキング（localStorage） */
+var RL_RANK_KEY = 'roulette-ranking';
+function rlLoadRanking() {
+  try {
+    var raw = localStorage.getItem(RL_RANK_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function rlSaveRanking(arr) {
+  try { localStorage.setItem(RL_RANK_KEY, JSON.stringify(arr)); } catch (e) { /* 保存できなくても遊べる */ }
+}
+function rlEscape(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function rlShowRanking() {
+  var arr = rlLoadRanking().slice(0, 5);
+  var body = document.getElementById('rlRankBody');
+  if (!arr.length) {
+    body.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#777;">まだ記録がありません</td></tr>';
+    return;
+  }
+  var medals = ['🥇', '🥈', '🥉', '4位', '5位'];
+  body.innerHTML = arr.map(function(r, i) {
+    return '<tr><td>' + medals[i] + '</td><td>' + rlEscape(r.name) + '</td><td class="coins">' + rlFmt(r.coins) + ' 枚</td></tr>';
+  }).join('');
+}
+function rlRecord() {
+  if (rlSpinning) { rlMsg('回転中は記録できません。止まってから記録してください。'); return; }
+  var name = document.getElementById('rlName').value.trim() || 'ななしさん';
+  var arr = rlLoadRanking();
+  arr.push({ name: name, coins: rlCoins, date: new Date().toISOString() });
+  arr.sort(function(a, b) { return b.coins - a.coins; });
+  arr = arr.slice(0, 5);
+  rlSaveRanking(arr);
+  rlShowRanking();
+  var rank = -1;
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i].name === name && arr[i].coins === rlCoins) { rank = i + 1; break; }
+  }
+  rlMsg(rank > 0
+    ? '「' + name + '」さん、' + rlFmt(rlCoins) + ' コインでランキング ' + rank + ' 位に記録しました！'
+    : '記録しましたが、5位以内には入りませんでした。コインを増やして再挑戦してください。');
+}
+
+rlDrawWheel();
+rlUpdate();
+rlShowRanking();
+
 
 resetNumber();
 buildMem();
